@@ -8,60 +8,30 @@
             Este ticket no tiene jugadas registradas.
         </div>
     @else
-        <div class="overflow-x-auto rounded-lg border border-gray-200">
-            <table class="min-w-full text-sm">
-                <thead class="bg-gray-100 text-gray-700">
-                    <tr>
-                        <th class="px-3 py-2 text-left font-semibold">Partido</th>
-                        <th class="px-3 py-2 text-center font-semibold">Local</th>
-                        <th class="px-3 py-2 text-center font-semibold">Empate</th>
-                        <th class="px-3 py-2 text-center font-semibold">Visita</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @foreach($ticket->ticketMatches as $ticketMatch)
-                        @php
-                            $match = $ticketMatch->matchGame;
-                            $homeTeam = $match?->homeTeam?->name;
-                            $awayTeam = $match?->awayTeam?->name;
-                        @endphp
-                        <tr>
-                            <td class="px-3 py-2 align-top">
-                                @if($match)
-                                    <div class="flex items-center gap-2 text-base">
-                                        <span class="font-medium">{{ $homeTeam }}</span>
-                                        <span class="text-gray-500">vs</span>
-                                        <span class="font-medium">{{ $awayTeam }}</span>
-                                    </div>
-                                @else
-                                    <span class="text-gray-500">Partido no disponible</span>
-                                @endif
-                            </td>
-                            <td class="px-3 py-2 text-center align-middle">
-                                <input
-                                    type="checkbox"
-                                    class="checksquiniela"
-                                    wire:model.live="picks.{{ $ticketMatch->id }}.H"
-                                />
-                            </td>
-                            <td class="px-3 py-2 text-center align-middle">
-                                <input
-                                    type="checkbox"
-                                    class="checksquiniela"
-                                    wire:model.live="picks.{{ $ticketMatch->id }}.D"
-                                />
-                            </td>
-                            <td class="px-3 py-2 text-center align-middle">
-                                <input
-                                    type="checkbox"
-                                    class="checksquiniela"
-                                    wire:model.live="picks.{{ $ticketMatch->id }}.A"
-                                />
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div class="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
+            @foreach($ticket->ticketMatches as $ticketMatch)
+                @php($match = $ticketMatch->matchGame)
+                <div class="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between" wire:key="pick-{{ $ticketMatch->id }}">
+                    @if($match)
+                        <p class="min-w-0 text-base text-center sm:text-left">
+                            <span class="font-medium">{{ $match->homeTeam?->name }}</span>
+                            <span class="text-gray-500">vs</span>
+                            <span class="font-medium">{{ $match->awayTeam?->name }}</span>
+                        </p>
+                    @else
+                        <p class="text-gray-500">Partido no disponible</p>
+                    @endif
+
+                    <div class="grid grid-cols-3 gap-2 shrink-0 sm:w-56">
+                        @foreach(['H' => 'Local', 'D' => 'Empate', 'A' => 'Visita'] as $key => $label)
+                            <label class="flex cursor-pointer flex-col items-center gap-1 rounded-lg py-1 hover:bg-gray-50">
+                                <input type="checkbox" class="checksquiniela" wire:model.live="picks.{{ $ticketMatch->id }}.{{ $key }}" />
+                                <span class="text-xs font-semibold text-gray-600">{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
         </div>
 
         <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm">

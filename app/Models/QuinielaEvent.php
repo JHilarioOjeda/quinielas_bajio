@@ -13,6 +13,7 @@ class QuinielaEvent extends Model
         'title',
         'description',
         'price',
+        'commission_percentage',
         'sales_start',
         'sales_end',
         'play_start',
@@ -34,6 +35,26 @@ class QuinielaEvent extends Model
     public function tickets()
     {
         return $this->hasMany(Ticket::class);
+    }
+
+    /** Mientras la venta de boletos sigue abierta, la lista es preliminar. */
+    public function listName(): string
+    {
+        return $this->status === 'open' ? 'Prelista' : 'Lista Final';
+    }
+
+    /** Premio a repartir, en pesos enteros, ya descontada la ganancia. */
+    public function prizePool(float $total): float
+    {
+        $percentage = (float) $this->commission_percentage;
+
+        return floor(round($total * (100 - $percentage) / 100, 2));
+    }
+
+    /** Lo que se queda quien organiza; sumado al premio da el total. */
+    public function organizerEarnings(float $total): float
+    {
+        return round($total - $this->prizePool($total), 2);
     }
 
     /**

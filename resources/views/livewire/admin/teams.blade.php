@@ -26,28 +26,28 @@
                         </div>
                     @else
                         <!-- Tarjetas (móvil) -->
-                        <div class="space-y-3 md:hidden">
+                        <div class="grid grid-cols-1 gap-2 md:grid-cols-2 lg:hidden">
                             @foreach($teams as $team)
-                                <div class="rounded-xl border border-gray-200 shadow-sm p-4 flex items-center gap-4">
+                                <div class="rounded-xl border border-gray-200 shadow-sm p-3 flex items-center gap-3" wire:key="team-card-{{ $team->id }}">
                                     @if($team->logo)
-                                        <img src="{{ Storage::url($team->logo) }}" alt="Logo" class="h-14 w-14 object-contain flex-shrink-0">
+                                        <img src="{{ Storage::url($team->logo) }}" alt="Logo" class="h-11 w-11 object-contain flex-shrink-0">
                                     @else
-                                        <div class="h-14 w-14 bg-gray-100 rounded flex items-center justify-center text-xs text-gray-400 flex-shrink-0">N/A</div>
+                                        <div class="h-11 w-11 bg-gray-100 rounded flex items-center justify-center text-xs text-gray-400 flex-shrink-0">N/A</div>
                                     @endif
                                     <div class="min-w-0 flex-1">
-                                        <p class="font-semibold text-lg text-gray-900 truncate">{{ $team->name }}</p>
+                                        <p class="font-semibold text-base text-gray-900 break-words">{{ $team->name }}</p>
                                         <p class="text-base text-gray-500">{{ $team->short_name }}</p>
                                     </div>
-                                    <div class="flex flex-col gap-2 flex-shrink-0">
-                                        <x-buttonedit wire:click="scmodalTeam({{ $team->id }})" />
-                                        <x-buttondelete onclick="confirmDeleteTeam('{{ $team->id }}')" />
+                                    <div class="flex gap-2 flex-shrink-0">
+                                        <x-buttonedit class="min-w-11 !px-3" wire:click="scmodalTeam({{ $team->id }})" aria-label="Editar {{ $team->name }}"><span class="sr-only">Editar</span></x-buttonedit>
+                                        <x-buttondelete class="min-w-11 !px-3" onclick="confirmDeleteTeam('{{ $team->id }}')" aria-label="Eliminar {{ $team->name }}"><span class="sr-only">Eliminar</span></x-buttondelete>
                                     </div>
                                 </div>
                             @endforeach
                         </div>
 
                         <!-- Tabla (escritorio) -->
-                        <div class="hidden md:block mt-2 rounded-lg border border-gray-200 max-h-[80vh] w-full overflow-x-auto">
+                        <div class="hidden lg:block mt-2 rounded-lg border border-gray-200 max-h-[80vh] w-full overflow-x-auto">
                             <table class="min-w-full divide-y divide-gray-200 text-base">
                                 <thead class="bg-primarycolor text-white">
                                     <tr>

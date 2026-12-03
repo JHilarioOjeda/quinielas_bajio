@@ -66,7 +66,7 @@ class Teams extends Component
          $this->rules +=[
             'name' => 'required|string|max:100',
             'short_name' => 'required|string|max:20',
-            'logo' => 'nullable|max:2048',
+            'logo' => is_object($this->logo) ? 'nullable|image|max:2048' : 'nullable|string',
         ];
         $this->validate();
 

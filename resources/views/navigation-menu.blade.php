@@ -11,7 +11,7 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-6 sm:-my-px sm:ms-10 sm:flex items-right text-base font-semibold">
+                <div class="hidden space-x-4 xl:space-x-6 lg:-my-px lg:ms-8 lg:flex items-right text-sm xl:text-base font-semibold whitespace-nowrap">
                     <x-nav-link href="{{ route('admin-tickets') }}" :active="request()->routeIs('admin-tickets')">
                         Quinielas de usuarios
                     </x-nav-link>
@@ -35,7 +35,7 @@
             <div class="flex items-center gap-2 sm:ms-6">
                 <livewire:notifications.notification-dropdown />
 
-                <div class="hidden sm:flex sm:items-center">
+                <div class="hidden lg:flex lg:items-center">
 
                 <!-- Settings Dropdown -->
                 <div class="ms-3 relative">
@@ -85,7 +85,7 @@
                 </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <div class="-me-2 flex items-center lg:hidden">
                 <button @click="open = ! open" type="button" class="inline-flex items-center justify-center min-h-12 min-w-12 p-3 rounded-md text-primarycolor hover:bg-gray-100 focus:outline-none focus:bg-gray-100 transition duration-150 ease-in-out">
                     <svg class="size-7" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -98,7 +98,7 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
         <div class="pt-2 pb-3 space-y-1 text-lg">
             <x-responsive-nav-link class="!py-3" href="{{ route('admin-tickets') }}" :active="request()->routeIs('admin-tickets')">
                 {{ __('Quinielas de usuarios') }}

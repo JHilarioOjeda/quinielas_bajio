@@ -33,25 +33,27 @@
                         </div>
                     @else
                         <!-- Tarjetas (móvil) -->
-                        <div class="space-y-4 lg:hidden">
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start lg:hidden">
                             @foreach($eventMatches as $eventMatch)
                                 @php($match = $eventMatch->matchGame)
-                                <div class="rounded-xl border border-gray-200 shadow-sm p-4">
-                                    <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
-                                        <div class="flex items-center gap-2 min-w-0">
+                                <div class="rounded-xl border border-gray-200 shadow-sm p-4" wire:key="result-card-{{ $match->id }}">
+                                    @if($eventMatch->is_substitute)
+                                        <p class="mb-2 text-center"><span class="text-xs font-semibold px-2 py-1 rounded bg-yellow-100 text-yellow-800">Suplente</span></p>
+                                    @endif
+                                    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 mb-3 text-center">
+                                        <div class="flex min-w-0 flex-col items-center gap-1">
                                             @if($match?->homeTeam?->logo)
-                                                <img src="{{ Storage::url($match->homeTeam->logo) }}" class="h-8 w-8 object-contain" alt="{{ $match->homeTeam->name }}" />
+                                                <img src="{{ Storage::url($match->homeTeam->logo) }}" class="h-10 w-10 object-contain" alt="" />
                                             @endif
-                                            <span class="font-semibold text-base truncate">{{ $match?->homeTeam?->name ?? 'Local' }}</span>
-                                            <span class="text-gray-400 text-sm">vs</span>
-                                            <span class="font-semibold text-base truncate">{{ $match?->awayTeam?->name ?? 'Visita' }}</span>
-                                            @if($match?->awayTeam?->logo)
-                                                <img src="{{ Storage::url($match->awayTeam->logo) }}" class="h-8 w-8 object-contain" alt="{{ $match->awayTeam->name }}" />
-                                            @endif
+                                            <span class="font-semibold text-base break-words">{{ $match?->homeTeam?->name ?? 'Local' }}</span>
                                         </div>
-                                        @if($eventMatch->is_substitute)
-                                            <span class="text-xs font-semibold px-2 py-1 rounded bg-yellow-100 text-yellow-800 whitespace-nowrap">Suplente</span>
-                                        @endif
+                                        <span class="text-gray-400 text-sm">vs</span>
+                                        <div class="flex min-w-0 flex-col items-center gap-1">
+                                            @if($match?->awayTeam?->logo)
+                                                <img src="{{ Storage::url($match->awayTeam->logo) }}" class="h-10 w-10 object-contain" alt="" />
+                                            @endif
+                                            <span class="font-semibold text-base break-words">{{ $match?->awayTeam?->name ?? 'Visita' }}</span>
+                                        </div>
                                     </div>
 
                                     <p class="text-sm text-gray-500 mb-3">
@@ -74,6 +76,7 @@
                                             <label class="block text-sm font-semibold text-gray-700 mb-1">Marcador local</label>
                                             <input
                                                 type="number"
+                                                inputmode="numeric"
                                                 min="0"
                                                 class="inputcatalogues w-full text-center text-lg"
                                                 wire:model.live="results.{{ $match->id }}.home_score"
@@ -87,6 +90,7 @@
                                             <label class="block text-sm font-semibold text-gray-700 mb-1">Marcador visita</label>
                                             <input
                                                 type="number"
+                                                inputmode="numeric"
                                                 min="0"
                                                 class="inputcatalogues w-full text-center text-lg"
                                                 wire:model.live="results.{{ $match->id }}.away_score"
@@ -104,6 +108,10 @@
                                 </div>
                             @endforeach
                         </div>
+
+                        <x-button-primary class="mt-4 w-full justify-center lg:hidden" wire:click="saveAll">
+                            Guardar todos
+                        </x-button-primary>
 
                         <!-- Tabla (escritorio) -->
                         <div class="hidden lg:block mt-2 rounded-lg border border-gray-200 max-h-[75vh] w-full overflow-x-auto">
@@ -162,6 +170,7 @@
                                             <td class="px-4 py-3 text-center">
                                                 <input
                                                     type="number"
+                                                inputmode="numeric"
                                                     min="0"
                                                     class="inputcatalogues !w-20 text-center"
                                                     wire:model.live="results.{{ $match->id }}.home_score"
@@ -176,6 +185,7 @@
                                             <td class="px-4 py-3 text-center">
                                                 <input
                                                     type="number"
+                                                inputmode="numeric"
                                                     min="0"
                                                     class="inputcatalogues !w-20 text-center"
                                                     wire:model.live="results.{{ $match->id }}.away_score"

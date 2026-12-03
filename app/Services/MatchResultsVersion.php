@@ -6,7 +6,7 @@ use App\Models\QuinielaEvent;
 
 class MatchResultsVersion
 {
-    /** Genera una firma estable solo con los datos que afectan los marcadores. */
+    /** Genera una firma estable con los marcadores, el estado y el porcentaje de ganancia. */
     public function forEvent(?QuinielaEvent $event): ?string
     {
         if (! $event) {
@@ -22,6 +22,6 @@ class MatchResultsVersion
             'away_score' => $eventMatch->matchGame?->away_score,
         ])->values()->all();
 
-        return hash('sha256', json_encode([$event->id, $matches], JSON_THROW_ON_ERROR));
+        return hash('sha256', json_encode([$event->id, $event->status, (float) $event->commission_percentage, $matches], JSON_THROW_ON_ERROR));
     }
 }

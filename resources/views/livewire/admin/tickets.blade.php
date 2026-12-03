@@ -19,9 +19,9 @@
                         </div>
                     @else
                         <!-- Tarjetas (móvil) -->
-                        <div class="space-y-3 md:hidden">
+                        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 md:items-start lg:hidden">
                             @foreach($tickets as $ticket)
-                                <div class="rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                                <div class="rounded-xl border border-gray-200 shadow-sm overflow-hidden" wire:key="ticket-card-{{ $ticket->id }}">
                                     <div class="p-4">
                                         <div class="flex items-start justify-between gap-3">
                                             <div class="min-w-0">
@@ -47,7 +47,13 @@
 
                                         <div class="mt-4 flex flex-col gap-2">
                                             <button
-                                                wire:click="togglePaymentStatus({{ $ticket->id }})"
+                                                type="button"
+                                                onclick="confirmPaymentChange(this)"
+                                                data-ticket="{{ $ticket->id }}"
+                                                data-folio="{{ $ticket->folio }}"
+                                                data-player="{{ $ticket->player_name }}"
+                                                data-amount="${{ number_format($ticket->amount_paid, 2) }}"
+                                                data-status="{{ $ticket->isPaid() ? \App\Models\Ticket::PAYMENT_PENDING : \App\Models\Ticket::PAYMENT_PAID }}"
                                                 class="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold text-white {{ $ticket->isPaid() ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-green-600 hover:bg-green-700' }}">
                                                 @if($ticket->isPaid())
                                                     Marcar como pendiente
@@ -78,7 +84,7 @@
                         </div>
 
                         <!-- Tabla (escritorio) -->
-                        <div class="hidden md:block mt-2 rounded-lg border border-gray-200 max-h-[75vh] w-full overflow-x-auto">
+                        <div class="hidden lg:block mt-2 rounded-lg border border-gray-200 max-h-[75vh] w-full overflow-x-auto">
                             <table class="min-w-full divide-y divide-gray-200 text-base">
                                 <thead class="bg-primarycolor text-white">
                                     <tr>
@@ -114,7 +120,13 @@
                                             <td class="px-4 py-3 text-center">
                                                 <div class="flex flex-col gap-2 items-stretch justify-center xl:flex-row">
                                                     <button
-                                                        wire:click="togglePaymentStatus({{ $ticket->id }})"
+                                                        type="button"
+                                                        onclick="confirmPaymentChange(this)"
+                                                        data-ticket="{{ $ticket->id }}"
+                                                        data-folio="{{ $ticket->folio }}"
+                                                        data-player="{{ $ticket->player_name }}"
+                                                        data-amount="${{ number_format($ticket->amount_paid, 2) }}"
+                                                        data-status="{{ $ticket->isPaid() ? \App\Models\Ticket::PAYMENT_PENDING : \App\Models\Ticket::PAYMENT_PAID }}"
                                                         class="inline-flex items-center justify-center min-h-10 px-3 py-2 rounded-lg text-sm font-semibold text-white {{ $ticket->isPaid() ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-green-600 hover:bg-green-700' }}">
                                                         @if($ticket->isPaid())
                                                             Marcar pendiente
@@ -156,3 +168,29 @@
         </div>
     </div>
 </div>
+
+<script>
+    function confirmPaymentChange(button) {
+        // Los datos van en atributos: el nombre lo escribe el jugador.
+        const { ticket, folio, player, amount, status } = button.dataset;
+        const toPaid = status === @js(\App\Models\Ticket::PAYMENT_PAID);
+
+        Swal.fire({
+            title: toPaid ? '¿Marcar como pagado?' : '¿Marcar como pendiente?',
+            text: `${player} · ${folio} · ${amount}. ` + (toPaid
+                ? 'El boleto entrará en las listas y en la bolsa.'
+                : 'El boleto saldrá de las listas y de la bolsa.'),
+            icon: toPaid ? 'question' : 'warning',
+            showCancelButton: true,
+            confirmButtonColor: toPaid ? '#408331' : '#ca8a04',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: toPaid ? 'Sí, marcar pagado' : 'Sí, marcar pendiente',
+            cancelButtonText: 'Cancelar',
+            focusCancel: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Livewire.dispatch('set-payment', { ticketId: Number(ticket), status });
+            }
+        });
+    }
+</script>

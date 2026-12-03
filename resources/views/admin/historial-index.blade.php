@@ -19,7 +19,7 @@
                         </div>
                     @else
                         <!-- Tarjetas (móvil) -->
-                        <div class="space-y-3 md:hidden">
+                        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
                             @foreach($jornadas as $jornada)
                                 <div class="rounded-xl border border-gray-200 shadow-sm p-4">
                                     <p class="font-semibold text-lg text-gray-900">{{ $jornada->title }}</p>
@@ -32,10 +32,21 @@
                                             Sin fecha
                                         @endif
                                     </p>
-                                    <div class="flex items-center justify-between text-base mb-4">
-                                        <span class="text-gray-600">{{ $jornada->tickets_pagados }} boletos pagados</span>
-                                        <span class="font-semibold text-gray-900">$ {{ number_format($jornada->recaudo ?? 0, 0, '.', ',') }}</span>
-                                    </div>
+                                    <p class="text-base text-gray-600 mb-2">{{ $jornada->tickets_pagados }} boletos pagados</p>
+                                    <dl class="text-base mb-4 space-y-1">
+                                        <div class="flex justify-between">
+                                            <dt class="text-gray-600">Recaudado</dt>
+                                            <dd class="text-gray-900">$ {{ number_format($jornada->recaudo ?? 0, 0, '.', ',') }}</dd>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <dt class="text-gray-600">Ganancia ({{ (float) $jornada->commission_percentage }}%)</dt>
+                                            <dd class="text-gray-900">$ {{ number_format($jornada->organizerEarnings($jornada->recaudo ?? 0), 0, '.', ',') }}</dd>
+                                        </div>
+                                        <div class="flex justify-between font-semibold">
+                                            <dt class="text-gray-900">Premio</dt>
+                                            <dd class="text-gray-900">$ {{ number_format($jornada->prizePool($jornada->recaudo ?? 0), 0, '.', ',') }}</dd>
+                                        </div>
+                                    </dl>
                                     <a href="{{ route('admin.historial.show', $jornada) }}"
                                        class="inline-flex items-center justify-center w-full min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-primarycolor hover:bg-primaryhovercolor">
                                         Ver resultados
@@ -45,14 +56,16 @@
                         </div>
 
                         <!-- Tabla (escritorio) -->
-                        <div class="hidden md:block mt-2 rounded-lg border border-gray-200 max-h-[80vh] w-full overflow-x-auto">
+                        <div class="hidden lg:block mt-2 rounded-lg border border-gray-200 max-h-[80vh] w-full overflow-x-auto">
                             <table class="min-w-full divide-y divide-gray-200 text-base">
                                 <thead class="bg-primarycolor text-white">
                                     <tr>
                                         <th class="px-4 py-3 text-left font-semibold">Jornada</th>
                                         <th class="px-4 py-3 text-left font-semibold">Fechas de juego</th>
                                         <th class="px-4 py-3 text-center font-semibold">Boletos pagados</th>
-                                        <th class="px-4 py-3 text-center font-semibold">Bolsa</th>
+                                        <th class="px-4 py-3 text-center font-semibold">Recaudado</th>
+                                        <th class="px-4 py-3 text-center font-semibold">Ganancia</th>
+                                        <th class="px-4 py-3 text-center font-semibold">Premio</th>
                                         <th class="px-4 py-3 text-center font-semibold">Acciones</th>
                                     </tr>
                                 </thead>
@@ -70,8 +83,15 @@
                                                 @endif
                                             </td>
                                             <td class="px-4 py-3 text-center text-gray-700">{{ $jornada->tickets_pagados }}</td>
-                                            <td class="px-4 py-3 text-center font-semibold text-gray-900">
+                                            <td class="px-4 py-3 text-center text-gray-700">
                                                 $ {{ number_format($jornada->recaudo ?? 0, 0, '.', ',') }}
+                                            </td>
+                                            <td class="px-4 py-3 text-center text-gray-700">
+                                                $ {{ number_format($jornada->organizerEarnings($jornada->recaudo ?? 0), 0, '.', ',') }}
+                                                <span class="block text-sm text-gray-500">{{ (float) $jornada->commission_percentage }}%</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-center font-semibold text-gray-900">
+                                                $ {{ number_format($jornada->prizePool($jornada->recaudo ?? 0), 0, '.', ',') }}
                                             </td>
                                             <td class="px-4 py-3 text-center">
                                                 <a href="{{ route('admin.historial.show', $jornada) }}"

@@ -70,12 +70,11 @@
             // Ejecutar al cargar la página
             initTeamSelects();
 
-            // Reaplicar después de actualizaciones de Livewire si está disponible
-            if (window.Livewire && Livewire.hook) {
-                Livewire.hook('message.processed', () => {
-                    initTeamSelects();
-                });
-            }
+            // Livewire crea selects nuevos al agregar, quitar o cambiar equipos.
+            document.addEventListener('livewire:init', () => {
+                Livewire.hook('morphed', () => requestAnimationFrame(initTeamSelects));
+                Livewire.hook('commit', ({ succeed }) => succeed(() => setTimeout(initTeamSelects, 0)));
+            });
         </script>
     </body>
 </html>

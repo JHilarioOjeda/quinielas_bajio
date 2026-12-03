@@ -12,7 +12,7 @@
     </button>
 
     @if ($open)
-        <div class="absolute right-0 z-50 mt-2 w-[min(90vw,24rem)] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+        <div class="fixed inset-x-3 top-20 z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 rounded-xl border border-gray-200 bg-white shadow-xl">
             <div class="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-3">
                 <div><h2 class="text-base font-bold text-gray-900">Notificaciones</h2><p class="text-xs text-gray-500">{{ $unreadCount }} sin leer</p></div>
                 @if ($unreadCount > 0)

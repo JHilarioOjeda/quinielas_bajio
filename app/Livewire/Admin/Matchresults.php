@@ -98,7 +98,7 @@ class Matchresults extends Component
         $payload = $this->results[$matchId];
 
         if (($payload['status'] ?? 'pending') === 'finished') {
-            if ($payload['home_score'] === null || $payload['away_score'] === null) {
+            if (blank($payload['home_score']) || blank($payload['away_score'])) {
                 $this->addError("results.$matchId.home_score", 'Debes capturar ambos marcadores para finalizar el partido.');
                 $this->addError("results.$matchId.away_score", 'Debes capturar ambos marcadores para finalizar el partido.');
                 return;
@@ -149,7 +149,7 @@ class Matchresults extends Component
                     $matchId = (int) $matchId;
                     $status = $payload['status'] ?? 'pending';
 
-                    if ($status === 'finished' && ($payload['home_score'] === null || $payload['away_score'] === null)) {
+                    if ($status === 'finished' && (blank($payload['home_score']) || blank($payload['away_score']))) {
                         throw new \RuntimeException('Hay partidos marcados como finalizados sin ambos marcadores.');
                     }
 

@@ -43,6 +43,17 @@
 select.team-select + .ss-main {
     width: 100%; /* que no ocupe siempre el 100% */
     max-width: 100%;
+    min-height: 2.75rem; /* área táctil cómoda en celular */
+    font-size: 1rem;
+}
+
+/* 16px evita que iPhone haga zoom al escribir en el buscador */
+.ss-content .ss-search input {
+    font-size: 1rem;
+}
+
+.ss-content .ss-list .ss-option {
+    min-height: 2.75rem;
 }
 
 select.team-select + .ss-main .ss-single-selected {

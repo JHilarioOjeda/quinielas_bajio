@@ -20,6 +20,11 @@ return new class extends Migration
             })
             ->update(['payment_status' => Ticket::PAYMENT_PENDING]);
 
+        // SQLite (usado en las pruebas) no admite MODIFY.
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement(
             "ALTER TABLE tickets MODIFY payment_status ENUM('pendiente', 'pagado') NOT NULL DEFAULT 'pendiente'"
         );
@@ -30,6 +35,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement('ALTER TABLE tickets MODIFY payment_status TEXT NULL');
     }
 };

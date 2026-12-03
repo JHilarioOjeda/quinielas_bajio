@@ -3,52 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista Final – {{ $quiniela->title }}</title>
+    <title>{{ $quiniela->listName() }} – {{ $quiniela->title }}</title>
     @vite(['resources/css/app.css'])
     <style>
-        /* Cabeceras verticales de partidos */
-        th.col-rotate {
-            padding: 0;
-            height: 150px;
-            vertical-align: middle;
-            width: 64px;
-        }
-        .rotate-inner {
+        /* Cabeceras de partidos (abreviaturas en horizontal) */
+        th.col-match { padding: 0; width: 64px; vertical-align: middle; }
+        .match-head {
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 2px;
-            width: 100%;
-            height: 150px;
-            padding: 5px 3px;
-            font-size: 9px;
+            padding: 6px 2px;
+            min-height: 52px;
+            font-size: 10px;
             font-weight: 700;
-            line-height: 1.25;
+            line-height: 1.3;
         }
-        .rotate-inner span {
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            transform: rotate(180deg);
-            max-height: 140px;
-            overflow-wrap: anywhere;
-        }
-        .rotate-inner .match-vs {
-            opacity: .8;
-            font-size: 8px;
-        }
+        .match-head .match-vs { font-size: 8px; }
         /* Celdas de acierto / fallo */
         td.hit-cell  { background-color: #d1fae5 !important; color: #065f46; font-weight: 700; }
-        td.miss-cell { color: #9ca3af; }
-        td.pend-cell { color: #d1d5db; }
+        td.miss-cell { color: #6b7280; }
+        td.pend-cell { color: #1f2937; font-weight: 600; }
         .reglamento-list { list-style: none; counter-reset: regla; padding: 0; margin: 0; columns: 2; column-gap: 2rem; }
         .reglamento-list li { counter-increment: regla; display: flex; align-items: flex-start; gap: .6rem; break-inside: avoid; margin-bottom: .7rem; line-height: 1.45; }
         .reglamento-list li::before { content: counter(regla); flex: 0 0 1.4rem; height: 1.4rem; border-radius: 9999px; background: #4d8b23; color: white; text-align: center; line-height: 1.4rem; font-weight: 700; }
         @media (max-width: 640px) { .reglamento-list { columns: 1; } }
+        /* Celular: columnas angostas y nombre fijo al deslizar los partidos */
+        @media screen and (max-width: 640px) {
+            .picks-table { min-width: var(--narrow-width) !important; }
+            .picks-table .col-folio { width: 50px !important; font-size: 8px; }
+            .picks-table .col-name { width: 92px !important; padding-left: 4px; padding-right: 4px; position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 #e5e7eb; overflow-wrap: anywhere; }
+            .picks-table td.col-name:not([class*="bg-"]) { background: white; }
+            .picks-table th.col-match { width: 38px; }
+        }
         /* Impresión */
         @media print {
             .no-print { display: none !important; }
-            tr.entry-hidden { display: table-row !important; }
-            .collapse-button { display: none !important; }
             body      { background: white !important; }
             .page-card { box-shadow: none !important; border-radius: 0 !important; max-width: 100% !important; }
             @page { size: landscape; margin: 5mm; }
@@ -63,11 +53,12 @@
     $maxPoints    = $rows[0]['points'] ?? 0;
     $winners      = $firstPlace->count();
     $secondPoints = collect($rows)->where('points', '<', $maxPoints)->max('points');
-    $ticketGroups = collect($rows)->groupBy('ticket_id');
+    // Mantiene juntas las jugadas de un mismo boleto.
+    $orderedRows  = collect($rows)->groupBy('ticket_id')->flatten(1);
 @endphp
 
 <!-- Barra de acciones (sólo pantalla) -->
-<div class="no-print flex items-center gap-3 max-w-6xl mx-auto mb-3 px-1">
+<div class="no-print flex flex-wrap items-center gap-3 max-w-6xl mx-auto mb-3 px-1">
     @if(isset($historialBack))
         <a href="{{ $historialBack }}"
            class="inline-flex items-center gap-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold px-4 py-2 rounded-lg shadow transition">
@@ -91,7 +82,7 @@
     <!-- Encabezado -->
     <div class="flex items-center justify-between gap-4 px-5 py-5 sm:px-8 border-b border-gray-100">
         <div>
-            <p class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs uppercase tracking-wide text-amber-800 font-bold"><span aria-hidden="true">★</span> Lista Final</p>
+            <p class="text-2xl md:text-4xl font-bold uppercase text-secondarycolor leading-tight">{{ $quiniela->listName() }}</p>
             <h1 class="text-lg md:text-2xl font-semibold text-primarycolor leading-tight">
                 {{ $quiniela->title }}
             </h1>
@@ -108,7 +99,7 @@
         </div>
     </div>
 
-    <div class="px-5 pt-5 sm:px-8">
+    <div class="px-2 pt-3 sm:px-8 sm:pt-5">
     <!-- Aviso partido suplente -->
     @if($substituteMatch)
     <div class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-[10px] text-amber-700 font-medium">
@@ -117,7 +108,7 @@
     @endif
 
     <!-- Stats strip -->
-    <div class="grid grid-cols-5 divide-x divide-gray-200 border-b border-gray-200 text-center">
+    <div class="grid grid-cols-3 sm:grid-cols-5 divide-x divide-gray-200 border-b border-gray-200 text-center">
         <div class="py-2 px-1">
             <p class="text-[9px] uppercase text-gray-400 font-semibold tracking-wide"><span aria-hidden="true">♟</span> Participantes</p>
             <p class="text-base font-bold text-primarycolor">{{ $totalTickets }}</p>
@@ -140,10 +131,10 @@
         </div>
     </div>
 
-    <!-- Bolsa total -->
+    <!-- Bolsa a repartir -->
     <div class="px-4 py-2 border-b border-gray-100 flex items-center gap-2">
-        <span class="text-[10px] text-gray-500 uppercase font-semibold tracking-wide"><span aria-hidden="true">🏆</span> Bolsa total:</span>
-        <span class="text-sm font-bold text-primarycolor">$ {{ number_format($totalRecaudo, 0, '.', ',') }}</span>
+        <span class="text-[10px] text-gray-500 uppercase font-semibold tracking-wide"><span aria-hidden="true">🏆</span> Bolsa a repartir:</span>
+        <span class="text-sm font-bold text-primarycolor">$ {{ number_format($quiniela->prizePool($totalRecaudo), 0, '.', ',') }}</span>
     </div>
 
     <!-- Leyenda -->
@@ -166,23 +157,27 @@
 
     <!-- Tabla de predicciones -->
     <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-[10px]" style="table-layout:fixed; min-width: {{ 240 + (64 * ($regularMatches->count() + ($substituteMatch ? 1 : 0))) }}px;">
+        <table class="picks-table w-full border-collapse text-[10px]" style="table-layout:fixed; min-width: {{ 284 + (64 * ($regularMatches->count() + ($substituteMatch ? 1 : 0))) }}px; --narrow-width: {{ 172 + (38 * ($regularMatches->count() + ($substituteMatch ? 1 : 0))) }}px;">
             <thead>
                 <tr>
-                    <!-- # -->
-                    <th class="border border-gray-200 text-center bg-primarycolor text-white font-bold py-1 text-[9px]" style="width:26px;">#</th>
+                    <!-- Folio -->
+                    <th class="col-folio border border-gray-200 text-center bg-primarycolor text-white font-bold py-1 text-[9px]" style="width:70px;">FOLIO</th>
                     <!-- Nombre -->
-                    <th class="border border-gray-200 text-left bg-primarycolor text-white font-bold px-2 py-1 text-[9px]" style="width:130px;">PARTICIPANTE</th>
+                    <th class="col-name border border-gray-200 text-left bg-primarycolor text-white font-bold px-2 py-1 text-[9px]" style="width:130px;">PARTICIPANTE</th>
 
                     <!-- Cabeceras partidos regulares -->
                     @foreach($regularMatches as $em)
                         @php
-                            $home = $em->matchGame?->homeTeam?->name ?? 'Local';
-                            $away = $em->matchGame?->awayTeam?->name ?? 'Visitante';
+                            $homeTeam = $em->matchGame?->homeTeam;
+                            $awayTeam = $em->matchGame?->awayTeam;
+                            $home = $homeTeam?->name ?? 'Local';
+                            $away = $awayTeam?->name ?? 'Visitante';
+                            $homeShort = $homeTeam?->short_name ?: mb_substr($home, 0, 3);
+                            $awayShort = $awayTeam?->short_name ?: mb_substr($away, 0, 3);
                         @endphp
-                        <th class="col-rotate border border-gray-200">
-                            <div class="rotate-inner bg-primarycolor text-white" title="{{ $home }} vs {{ $away }}">
-                                <span>{{ strtoupper($home) }}</span><span class="match-vs">VS</span><span>{{ strtoupper($away) }}</span>
+                        <th class="col-match border border-gray-200">
+                            <div class="match-head bg-primarycolor text-white" title="{{ $home }} vs {{ $away }}">
+                                <span>{{ mb_strtoupper($homeShort) }}</span><span class="match-vs">VS</span><span>{{ mb_strtoupper($awayShort) }}</span>
                             </div>
                         </th>
                     @endforeach
@@ -190,12 +185,16 @@
                     <!-- Cabecera partido suplente -->
                     @if($substituteMatch)
                         @php
-                            $sh = $substituteMatch->matchGame?->homeTeam?->name ?? 'Local';
-                            $sa = $substituteMatch->matchGame?->awayTeam?->name ?? 'Visitante';
+                            $subHome = $substituteMatch->matchGame?->homeTeam;
+                            $subAway = $substituteMatch->matchGame?->awayTeam;
+                            $sh = $subHome?->name ?? 'Local';
+                            $sa = $subAway?->name ?? 'Visitante';
+                            $shShort = $subHome?->short_name ?: mb_substr($sh, 0, 3);
+                            $saShort = $subAway?->short_name ?: mb_substr($sa, 0, 3);
                         @endphp
-                        <th class="col-rotate border border-gray-200">
-                            <div class="rotate-inner bg-amber-500 text-white" title="Suplente: {{ $sh }} vs {{ $sa }}">
-                                <span>{{ strtoupper($sh) }}</span><span class="match-vs">PS · VS</span><span>{{ strtoupper($sa) }}</span>
+                        <th class="col-match border border-gray-200">
+                            <div class="match-head bg-amber-500 text-white" title="Suplente: {{ $sh }} vs {{ $sa }}">
+                                <span>{{ mb_strtoupper($shShort) }}</span><span class="match-vs">PS · VS</span><span>{{ mb_strtoupper($saShort) }}</span>
                             </div>
                         </th>
                     @endif
@@ -206,8 +205,8 @@
 
                 <!-- Fila resultados oficiales -->
                 <tr>
-                    <td class="border border-gray-200 text-center bg-amber-50 text-amber-700 font-bold py-1" style="width:26px;">–</td>
-                    <td class="border border-gray-200 text-left bg-amber-50 px-2 py-1 text-[9px] font-bold text-amber-700 uppercase tracking-wide" style="width:130px;">Resultados</td>
+                    <td class="col-folio border border-gray-200 text-center bg-amber-50 text-amber-700 font-bold py-1" style="width:70px;">–</td>
+                    <td class="col-name border border-gray-200 text-left bg-amber-50 px-2 py-1 text-[9px] font-bold text-amber-700 uppercase tracking-wide" style="width:130px;">Resultados</td>
 
                     @foreach($regularMatches as $em)
                         @php $res = $matchResults[$em->id] ?? null; @endphp
@@ -228,10 +227,8 @@
             </thead>
 
             <tbody class="divide-y divide-gray-100">
-                @forelse($ticketGroups as $ticketId => $entries)
-                  @foreach($entries as $row)
+                @forelse($orderedRows as $row)
                     @php
-                        $i = $loop->index;
                         $isWinner      = $row['points'] === $maxPoints && $maxPoints > 0;
                         $isSecond      = ! $isWinner && $secondPoints !== null && $row['points'] === $secondPoints;
                         $hasSubHit     = $row['sub_hit'] ?? false;
@@ -240,15 +237,10 @@
                         $markedByTie   = ($isWinner && $firstTiebreakerApplied  && $hasSubHit)
                                       || ($isSecond && $secondTiebreakerApplied && $hasSubHit);
                     @endphp
-                    <tr class="{{ $i ? 'ticket-entry-'.$ticketId : '' }}">
-                        <td class="border border-gray-200 text-center text-gray-500 text-[9px]">{{ $row['entry_number'] }}/{{ $row['entry_total'] }}</td>
-                        <td class="border border-gray-200 px-2 py-1 text-left {{ ($isWinner || $isSecond) && ! $excludedByTie ? 'font-bold text-gray-900' : 'text-gray-700' }}">
-                            @if($loop->first)
-                                @if($entries->count() > 1)
-                                    <button type="button" class="collapse-button mr-1 rounded border border-gray-300 px-1 text-primarycolor" data-ticket-id="{{ $ticketId }}" aria-expanded="true" aria-label="Contraer entradas de {{ $row['player_name'] }}" onclick="toggleEntries(this, {{ $ticketId }})">−</button>
-                                @endif
-                                {{ strtoupper($row['player_name']) }} <span class="text-gray-500 font-normal">({{ $row['folio'] }})</span>
-                            @endif
+                    <tr>
+                        <td class="col-folio border border-gray-200 text-center text-gray-500 text-[9px] break-all">{{ $row['folio'] }}</td>
+                        <td class="col-name border border-gray-200 px-2 py-1 text-left {{ ($isWinner || $isSecond) && ! $excludedByTie ? 'font-bold text-gray-900' : 'text-gray-700' }}">
+                            {{ mb_strtoupper($row['player_name']) }}
                             @if($markedByTie)
                                 <span class="text-[7px] text-amber-600 font-bold"> ★PS</span>
                             @endif
@@ -263,7 +255,7 @@
                                 $cellClass  = $res === null ? 'pend-cell' : ($isHit ? 'hit-cell' : 'miss-cell');
                                 $cellText   = implode('/', $sels) ?: '–';
                             @endphp
-                            <td class="border border-gray-200 text-center {{ $cellClass }}">{{ $cellText }}</td>
+                            <td class="border border-gray-200 text-center text-xs {{ $cellClass }}">{{ $cellText }}</td>
                         @endforeach
 
                         @if($substituteMatch)
@@ -274,12 +266,11 @@
                                 $subHit     = $subDisplay && in_array($subDisplay, $subSels);
                                 $subClass   = $subRes === null ? 'pend-cell' : ($subHit ? 'hit-cell' : 'miss-cell');
                             @endphp
-                            <td class="border border-gray-200 text-center {{ $subClass }}">{{ implode('/', $subSels) ?: '–' }}</td>
+                            <td class="border border-gray-200 text-center text-xs {{ $subClass }}">{{ implode('/', $subSels) ?: '–' }}</td>
                         @endif
 
                         <td class="border border-gray-200 text-center font-bold text-sm pts-cell">{{ $row['points'] }}</td>
                     </tr>
-                  @endforeach
                 @empty
                     <tr>
                         <td colspan="{{ 2 + $regularMatches->count() + ($substituteMatch ? 1 : 0) + 1 }}"
@@ -318,17 +309,6 @@
 </div>
 
 <script>
-    function toggleEntries(button, ticketId) {
-        const expanded = button.getAttribute('aria-expanded') === 'true';
-        document.querySelectorAll('.ticket-entry-' + ticketId).forEach(row => {
-            row.classList.toggle('entry-hidden', expanded);
-            row.style.display = expanded ? 'none' : '';
-        });
-        button.setAttribute('aria-expanded', String(!expanded));
-        button.setAttribute('aria-label', (expanded ? 'Expandir' : 'Contraer') + ' entradas');
-        button.textContent = expanded ? '+' : '−';
-    }
-
     @if(! isset($historialBack))
     // Solo se recupera la lista completa si la firma de los marcadores cambia.
     (() => {
@@ -349,18 +329,14 @@
                 const page = await fetch(window.location.href, { cache: 'no-store' });
                 if (!page.ok || document.hidden) return;
                 const html = await page.text();
-                const updated = new DOMParser().parseFromString(html, 'text/html').querySelector('.page-card');
+                const updatedPage = new DOMParser().parseFromString(html, 'text/html');
+                const updated = updatedPage.querySelector('.page-card');
                 if (!updated || !updated.dataset.resultsVersion) return;
 
-                const collapsed = Array.from(card.querySelectorAll('.collapse-button[aria-expanded="false"]'))
-                    .map(button => button.dataset.ticketId);
                 const scroll = card.querySelector('.overflow-x-auto')?.scrollLeft || 0;
+                document.title = updatedPage.title;
                 card.innerHTML = updated.innerHTML;
                 card.dataset.resultsVersion = updated.dataset.resultsVersion;
-                collapsed.forEach(id => {
-                    const button = card.querySelector('.collapse-button[data-ticket-id="' + id + '"]');
-                    if (button) toggleEntries(button, id);
-                });
                 const tableContainer = card.querySelector('.overflow-x-auto');
                 if (tableContainer) tableContainer.scrollLeft = scroll;
             } catch (error) {

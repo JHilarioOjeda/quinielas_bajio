@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\Ticket;
@@ -40,6 +41,11 @@ class Tickets extends Component
         }
     }
 
+    /**
+     * Se llama después de confirmar en pantalla. Recibe el estatus deseado (no
+     * "invertir"), así una confirmación repetida no deshace el cambio.
+     */
+    #[On('set-payment')]
     public function setPaymentStatus(int $ticketId, string $status): void
     {
         if (! in_array($status, Ticket::PAYMENT_STATUSES, true)) {
@@ -53,18 +59,6 @@ class Tickets extends Component
         }
 
         $ticket->payment_status = $status;
-        $ticket->save();
-    }
-
-    public function togglePaymentStatus(int $ticketId): void
-    {
-        $ticket = Ticket::find($ticketId);
-
-        if (! $ticket) {
-            return;
-        }
-
-        $ticket->payment_status = $ticket->isPaid() ? Ticket::PAYMENT_PENDING : Ticket::PAYMENT_PAID;
         $ticket->save();
     }
 
